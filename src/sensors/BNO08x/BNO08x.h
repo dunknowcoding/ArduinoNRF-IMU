@@ -202,6 +202,8 @@ class BNO08x : public IMUSensor {
   uint8_t shakeAxes() const { return shakeAxes_; }
 
   Quaternion quaternion() const { return quaternion_; }
+  /** Count complete standard rotation-vector reports, including unchanged poses. */
+  uint32_t rotationReportCount() const { return rotationReportCount_; }
   Quaternion gameQuaternion() const { return gameQuaternion_; }
   Quaternion geomagneticQuaternion() const { return geomagneticQuaternion_; }
   Vec3 linearAccelMs2() const { return linearAccelMs2_; }
@@ -275,6 +277,7 @@ class BNO08x : public IMUSensor {
   uint32_t shakeEvents_ = 0;
   uint32_t stabilityEvents_ = 0;
   uint8_t shakeAxes_ = 0;
+  uint32_t rotationReportCount_ = 0;
   Quaternion quaternion_;
   Quaternion gameQuaternion_;
   Quaternion geomagneticQuaternion_;

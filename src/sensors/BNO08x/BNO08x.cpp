@@ -588,6 +588,7 @@ bool BNO08x::parseSensorReport(const uint8_t* report, size_t length) {
     q->z = qToFloat(z, 14);
     q->w = qToFloat(le16(&report[10]), 14);
     q->accuracy = accuracy;
+    if (id == SENSOR_ROTATION_VECTOR) ++rotationReportCount_;
     if (id == SENSOR_ROTATION_VECTOR && length >= 14) {
       q->accuracyRad = qToFloat(le16(&report[12]), 12);
     }
@@ -630,12 +631,47 @@ bool BNO08x::parseSensorReport(const uint8_t* report, size_t length) {
   return true;
 }
 
-bool BNO08x::parsePacket() {
-  if (header_[2] == CHANNEL_REPORTS && payloadLength_ >= 15 &&
-      payload_[0] == REPORT_BASE_TIMESTAMP) {
-    return parseSensorReport(&payload_[5], payloadLength_ - 5);
+// Record lengths include the report ID. Match CEVA's sh2ReportLens table.
+// Unknown lengths cannot be skipped safely because any data byte may look
+// like a report ID.
+static uint8_t sensorRecordLength(uint8_t id) {
+  switch (id) {
+    case SENSOR_ACCELEROMETER:
+    case SENSOR_GYROSCOPE:
+    case SENSOR_MAGNETIC_FIELD:
+    case SENSOR_LINEAR_ACCELERATION:
+    case SENSOR_GRAVITY: return 10;
+    case SENSOR_ROTATION_VECTOR:
+    case SENSOR_GEOMAGNETIC_ROTATION_VECTOR:
+    case SENSOR_ARVR_ROTATION_VECTOR: return 14;
+    case SENSOR_GAME_ROTATION_VECTOR:
+    case SENSOR_ARVR_GAME_ROTATION_VECTOR:
+    case SENSOR_STEP_COUNTER: return 12;
+    case SENSOR_GYROSCOPE_UNCALIBRATED:
+    case SENSOR_MAGNETIC_FIELD_UNCALIBRATED:
+    case SENSOR_PERSONAL_ACTIVITY_CLASSIFIER: return 16;
+    case SENSOR_TAP_DETECTOR: return 5;
+    case SENSOR_STEP_DETECTOR: return 8;
+    case SENSOR_SHAKE_DETECTOR:
+    case SENSOR_STABILITY_CLASSIFIER:
+    case SENSOR_STABILITY_DETECTOR: return 6;
+    default: return 0;
   }
-  return false;
+}
+
+bool BNO08x::parsePacket() {
+  if (header_[2] != CHANNEL_REPORTS || payloadLength_ < 5 ||
+      payload_[0] != REPORT_BASE_TIMESTAMP) return false;
+  bool parsed = false;
+  for (size_t cursor = 5; cursor < payloadLength_;) {
+    const uint8_t id = payload_[cursor];
+    const bool timestamp = id == REPORT_TIMESTAMP_REBASE || id == REPORT_BASE_TIMESTAMP;
+    const uint8_t length = timestamp ? 5 : sensorRecordLength(id);
+    if (length == 0 || length > payloadLength_ - cursor) break;
+    if (!timestamp) parsed |= parseSensorReport(&payload_[cursor], length);
+    cursor += length;
+  }
+  return parsed;
 }
 
 bool BNO08x::update() {

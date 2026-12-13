@@ -21,6 +21,7 @@ static constexpr uint8_t REPORT_COMMAND_REQUEST = 0xF2;
 static constexpr uint8_t REPORT_COMMAND_RESPONSE = 0xF1;
 static constexpr uint8_t REPORT_PRODUCT_ID_RESPONSE = 0xF8;
 static constexpr uint8_t REPORT_PRODUCT_ID_REQUEST = 0xF9;
+static constexpr uint8_t REPORT_TIMESTAMP_REBASE = 0xFA;
 static constexpr uint8_t REPORT_BASE_TIMESTAMP = 0xFB;
 static constexpr uint8_t REPORT_SET_FEATURE = 0xFD;
 
