@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+Decode complete BNO08x reports within a payload, correct the QST address and align the public version macros with the installed library.
+
 ## 0.4.1
 
 Reliable BMI270 and BNO08x operation on shared and recovery-sensitive I2C
