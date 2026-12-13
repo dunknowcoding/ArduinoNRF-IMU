@@ -12,7 +12,7 @@ namespace nimu {
 
 class QMC6309 {
  public:
-  static constexpr uint8_t kAddr = 0x3E;
+  static constexpr uint8_t kAddr = 0x7C;  // QST 7-bit slave address, before the R/W bit
 
   bool begin(uint8_t address = kAddr, TwoWire& wire = Wire);
   uint8_t whoAmI();

@@ -6,7 +6,7 @@ QMC6309 compass;
 void setup() {
   Serial.begin(115200);
   while (!Serial) { ; }
-  if (!compass.begin(0x3E, Wire)) {
+  if (!compass.begin(QMC6309::kAddr, Wire)) {
     Serial.println("QMC6309 not found.");
     while (true) delay(1000);
   }

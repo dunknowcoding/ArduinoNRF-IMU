@@ -29,10 +29,13 @@ void setup() {
 
   Serial.println();
   Serial.println("ArduinoNRF-IMU I2C scanner");
-  Serial.print("SDA pin = ");
-  Serial.print(Wire.pinSDA());
-  Serial.print("   SCL pin = ");
-  Serial.println(Wire.pinSCL());
+#if defined(ARDUINO_ARCH_NRF52) && defined(NRF52_SERIES) && __has_include(<NrfPeripherals.h>)
+  Serial.print("SDA pin = "); Serial.println(Wire.pinSDA());
+  Serial.print("SCL pin = "); Serial.println(Wire.pinSCL());
+#elif defined(PIN_WIRE_SDA) && defined(PIN_WIRE_SCL)
+  Serial.print("Default SDA pin = "); Serial.println(PIN_WIRE_SDA);
+  Serial.print("Default SCL pin = "); Serial.println(PIN_WIRE_SCL);
+#endif
   Serial.println("Scanning...");
 }
 
