@@ -26,6 +26,7 @@ class QMC6309 {
 
  private:
   IMUBus bus_;
+  bool pending_ = false;
   Vec3 mag_{};
 };
 

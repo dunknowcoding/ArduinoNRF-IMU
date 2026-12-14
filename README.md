@@ -67,6 +67,14 @@ See [IMU Support and Usage](docs/IMU_SUPPORT.md) for exact pin maps, core-versus
 carrier selection, clone identification, calibration workflows, limitations,
 and the feature-example index.
 
+For a directly connected QMC6309, use `QMC6309_Basic` or
+`QMC6309_Advanced`. Both `update()` alone and `dataReady()` followed by
+`update()` check for a fresh conversion. Only consume `magUT()` when
+`update()` succeeds. A failed read leaves the previous vector in place.
+Reading status clears both flags on this chip, so avoid polling register
+0x09 separately. See [QST 13-52-22 Rev C, table 14](https://www.qstcorp.com/upload/pdf/202512/7A7DE8DCC625401FBB333322DD87E567.pdf).
+This applies to the direct driver. IMU auxiliary buses have separate drivers.
+
 The BMI270 driver selects Bosch Sensortec's standard configuration image by
 default under its BSD-3-Clause terms. Advanced users can still select another
 compatible Bosch image.

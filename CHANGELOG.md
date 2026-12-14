@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3
+
+Direct I2C QMC6309 reads now reject stale and overflowed conversions.
+Polling dataReady() before update() preserves a valid pending sample.
+Failed reads leave the last valid magnetic vector unchanged.
+
 ## 0.4.2
 
 Decode complete BNO08x reports within a payload, correct the QST address and align the public version macros with the installed library.

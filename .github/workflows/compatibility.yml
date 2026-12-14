@@ -15,6 +15,8 @@ jobs:
           python3 tests/version.py
           c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all -Itests/host tests/bno08x_reports.cpp src/sensors/BNO08x/BNO08x.cpp src/imu/IMUSensor.cpp -o "$RUNNER_TEMP/test"
           "$RUNNER_TEMP/test"
+          c++ -std=c++11 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all -Itests/host tests/qmc6309_status.cpp src/sensors/QMC6309/QMC6309.cpp -o "$RUNNER_TEMP/qmc"
+          "$RUNNER_TEMP/qmc"
       - uses: arduino/setup-arduino-cli@81d310742121c928ea9c8bbd407b4217b432ae02
       - name: Install board package
         run: |
@@ -23,3 +25,5 @@ jobs:
       - name: Compile and link sketches
         run: |
           arduino-cli compile -b arduinonrf:nrf52:supermini_nrf52840 --library . examples/BNO08x/BNO08x_Basic
+          arduino-cli compile -b arduinonrf:nrf52:supermini_nrf52840 --library . examples/QMC6309/QMC6309_Basic
+          arduino-cli compile -b arduinonrf:nrf52:supermini_nrf52840 --library . examples/QMC6309/QMC6309_Advanced
